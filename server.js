@@ -129,41 +129,79 @@ generationConfig: {
       })
     });
 
-    const result = await apiResponse.json().catch(() => ({}));
+   
+if (!apiResponse.ok) {
+  const errorData = await apiResponse.json().catch(() => ({}));
 
-    if (!apiResponse.ok) {
-      console.error(
-        "Gemini API error:",
-        result?.error?.message || apiResponse.status
-      );
+  console.error(
+    "Gemini API error:",
+    errorData?.error?.message || apiResponse.status
+  );
 
-      if (apiResponse.status === 429) {
-        return res.status(429).json({
-          error: "وصلنا إلى حد استخدام Gemini الحالي. جرّب لاحقاً."
-        });
+  if (apiResponse.status === 429) {
+    return res.status(429).json({
+      error: "وصلنا إلى حد استخدام Gemini الحالي. جرّب لاحقاً."
+    });
+  }
+
+  return res.status(502).json({
+    error: "تعذر الاتصال بخدمة Gemini. راجع مفتاح API."
+  });
+}
+
+
+const wantsStream = req.headers.accept?.includes("text/event-stream");
+
+if (!wantsStream) {
+  const streamText = await apiResponse.text();
+
+  const answer = streamText
+    .split(/\r?\n/)
+    .filter(line => line.startsWith("data:"))
+    .map(line => line.slice(5).trim())
+    .filter(Boolean)
+    .map(dataLine => {
+      try {
+        const chunk = JSON.parse(dataLine);
+
+        return (chunk.candidates?.[0]?.content?.parts || [])
+          .filter(part => part.thought !== true)
+          .map(part => typeof part.text === "string" ? part.text : "")
+          .join("");
+      } catch {
+        return "";
       }
+    })
+    .join("")
+    .trim();
 
-      return res.status(502).json({
-        error: "تعذر الاتصال بخدمة Gemini. راجع مفتاح API."
-      });
-    }
+  if (!answer) {
+    return res.status(502).json({
+      error: "Gemini لم يرجع إجابة نصية."
+    });
+  }
 
-    const answer = (
-      result.candidates?.[0]?.content?.parts || []
-    )
-      .map(part =>
-        typeof part.text === "string" ? part.text : ""
-      )
-      .join("")
-      .trim();
+  return res.json({ answer });
+}
 
-    if (!answer) {
-      return res.status(502).json({
-        error: "Gemini لم يرجع إجابة نصية."
-      });
-    }
+if (!apiResponse.body) {
+  return res.status(502).json({
+    error: "لم يصل تدفق البيانات من Gemini."
+  });
+}
 
-    return res.json({ answer });
+res.status(200);
+res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+res.setHeader("Cache-Control", "no-cache, no-transform");
+res.setHeader("Connection", "keep-alive");
+res.flushHeaders?.();
+
+for await (const chunk of apiResponse.body) {
+  if (res.destroyed) break;
+  res.write(chunk);
+}
+
+return res.end();
 
   } catch (error) {
     console.error(
