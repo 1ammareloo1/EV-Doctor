@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EV Doctor – Design preview</title>
+<style>
+:root{--bg:#0A1628;--card:#12233D;--line:#1F3858;--blue:#2D9CFF;--tx:#F3F7FC;--mu:#8FA6C4;--ok:#35C48B;--wn:#FFB020;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1628;--card:#12233D}}
+:root[data-theme="dark"]{--bg:#0A1628;--card:#12233D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Segoe UI",Tahoma,system-ui,sans-serif}
+#app{max-width:430px;height:100%;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+@media(min-width:460px){#app{border-inline:1px solid var(--line)}}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:8px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.mark{width:34px;height:34px;border-radius:10px;background:var(--blue);color:#06101f;display:grid;place-items:center}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.pill{border:1px solid var(--line);border-radius:20px;padding:6px 12px;color:var(--blue);font-weight:600}
+main{flex:1;overflow-y:auto;padding:4px 16px 20px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;font-size:11px;color:var(--mu)}
+nav button.on{color:var(--blue)}
+h1{font-size:22px;margin:6px 0 2px}h2{font-size:17px;margin:0}h3{font-size:15px;margin:16px 0 8px}
+.mu{color:var(--mu);font-size:13px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.btn{background:var(--blue);color:#06101f;font-weight:700;border-radius:12px;padding:12px 14px;text-align:center;width:100%}
+.btn.o{background:none;border:1px solid var(--blue);color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:start;display:flex;flex-direction:column;gap:8px;color:var(--tx);font-weight:600}
+.tile svg{color:var(--blue)}
+.b{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid}
+.b.ok{color:var(--ok);border-color:var(--ok)}.b.gen{color:var(--blue);border-color:var(--blue)}.b.nv{color:var(--wn);border-color:var(--wn)}
+.warn{border-color:var(--wn);background:rgba(255,176,32,.08)}.warn h2{color:var(--wn);font-size:15px}
+.flow{width:100%;height:36px;margin:10px 0}.flow path{fill:none;stroke:var(--blue);stroke-width:2;stroke-dasharray:6 6;animation:d 1.6s linear infinite}
+@keyframes d{to{stroke-dashoffset:-24}}@media(prefers-reduced-motion:reduce){.flow path{animation:none}}
+.li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);width:100%;text-align:start}
+.li:last-child{border:0}
+.tabs{display:flex;gap:6px;margin:8px 0 12px}.tabs button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);color:var(--mu);font-weight:600}.tabs .on{background:var(--blue);color:#06101f;border-color:var(--blue)}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;margin:4px 0 10px}
+label{font-size:13px;color:var(--mu)}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:18px;padding:6px 11px;margin:0 6px 8px 0;color:var(--tx);font-size:13px}
+.chip.on{background:var(--blue);color:#06101f;border-color:var(--blue)}
+[dir=rtl] .chip{margin:0 0 8px 6px}[dir=rtl] .chev{transform:scaleX(-1)}
+.slot{border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mu);font-size:13px;margin:10px 0}
+.msg{max-width:88%;padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.me{background:var(--blue);color:#06101f;margin-inline-start:auto}.ai{background:var(--card);border:1px solid var(--line)}.chat-status{font-size:12px;color:var(--mu);margin:8px 2px}.chat-error{color:var(--wn)}.chat-send{min-width:76px}.chat-send:disabled{opacity:.55;cursor:wait}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--blue);color:#06101f;font-weight:600;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const S={lang:'en',tab:'home',view:null,k:'gen',d:'sym',t:'ohm',rec:[],mt:[],sy:[],chatHistory:[],chatBusy:false,
+veh:{make:'Hyundai',model:'IONIQ 6',year:'2024',mk:'Egypt',st:'match'}};
+const _=(e,a)=>S.lang==='ar'?a:e;
+const IC={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19a2 2 0 0 1 2-2h13',pulse:'M3 12h4l2-6 4 12 2-6h6',car:'M4 16l1.5-5.5A2 2 0 0 1 7.4 9h9.2a2 2 0 0 1 1.9 1.5L20 16v3h-2v-1.5H6V19H4zM7 13h.01M17 13h.01',calc:'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 7h8M8 12h2M12 12h2M8 16h2M12 16h2',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',chev:'M9 6l6 6-6 6',back:'M15 6l-6 6 6 6',plus:'M12 5v14M5 12h14',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',chat:'M4 5h16v11H9l-5 4z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
+const bd=(k,t)=>`<span class="b ${k}">${t}</span>`;
+const OKB=()=>bd('ok',_('Verified','موثّق')),GEN=()=>bd('gen',_('General explanation','شرح عام')),NV=()=>bd('nv',_('Not verified yet','لم يُتحقق بعد'));
+const mkn=m=>m==='Egypt'?_('Egypt','مصر'):m;
+const vn=()=>S.veh?`${S.veh.make} ${S.veh.model}`:'';
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2300)}
+
+const KC=[['Battery Technology','تقنية البطاريات','hvbat'],['Battery Management System (BMS)','نظام إدارة البطارية','bms'],['DC-DC Converters','محولات DC-DC','iccu'],['EV Fundamentals','أساسيات السيارات الكهربائية'],['High Voltage Systems','أنظمة الجهد العالي'],['Electric Motors','المحركات الكهربائية'],['Power Electronics','إلكترونيات القدرة'],['Inverters','العاكسات'],['On-Board Chargers (OBC)','الشواحن المدمجة'],['Charging Systems','أنظمة الشحن'],['Thermal Management','إدارة الحرارة'],['Regenerative Braking','الكبح التجديدي'],['Low Voltage Systems','أنظمة الجهد المنخفض'],['Electrical Protection','الحماية الكهربائية'],['EV Maintenance','صيانة السيارات الكهربائية'],['EV Safety','سلامة السيارات الكهربائية']];
+
+const TP={
+hvbat:{n:['High-voltage battery','بطارية الجهد العالي'],
+d:['The main energy store of an electric vehicle: many cells grouped into modules, with sensors, cooling and a safety disconnect.','مخزن الطاقة الرئيسي في السيارة الكهربائية: خلايا كثيرة مجمّعة في وحدات، مع حساسات وتبريد وفاصل أمان.'],
+p:['Powers the motor and accessories, and accepts energy from charging and regenerative braking.','تغذية المحرك والملحقات، واستقبال الطاقة من الشحن والكبح التجديدي.'],
+h:['The battery management system watches cell voltage and temperature. Contactors join the pack to the high-voltage system only after safety checks pass.','يراقب نظام إدارة البطارية جهد الخلايا وحرارتها، ولا تتصل الحزمة بنظام الجهد العالي إلا بعد نجاح فحوصات الأمان.'],
+c:['Cells · Modules · BMS · Contactors · Cooling · Service disconnect','خلايا · وحدات · نظام BMS · موصلات · تبريد · فاصل الصيانة'],
+f:['Reduced range, charging limits, temperature warnings, insulation (isolation) warnings.','انخفاض المدى، تقييد الشحن، تنبيهات الحرارة، تنبيهات العزل.'],
+s:['Note the warning message. If the car says to stop, stop safely. Contact an authorised EV service centre.','سجّل رسالة التحذير. إذا طلبت السيارة التوقف فتوقف بأمان، وتواصل مع مركز خدمة سيارات كهربائية معتمد.'],
+v:[['Battery capacity (UK, RWD)','سعة البطارية (المملكة المتحدة، دفع خلفي)','77 kWh','ok'],['Egypt version','النسخة المصرية','—','nv'],['Owner’s manual','دليل المالك','Official PDFs found for other markets; Egypt edition not confirmed','دلائل رسمية لأسواق أخرى؛ نسخة مصر غير مؤكدة','nv'],['Service and wiring','الخدمة والمخططات','Paid manufacturer portal, US vehicles only','بوابة مدفوعة من الشركة، لمركبات أمريكا فقط','nv']]},
+bms:{n:['Battery management system (BMS)','نظام إدارة البطارية (BMS)'],
+d:['The electronic controller that monitors and protects the high-voltage battery.','وحدة التحكم الإلكترونية التي تراقب بطارية الجهد العالي وتحميها.'],
+p:['Keeps cells inside safe voltage, current and temperature limits and reports battery status to other modules.','تُبقي الخلايا ضمن حدود آمنة للجهد والتيار والحرارة، وتُبلغ الوحدات الأخرى بحالة البطارية.'],
+h:['It measures cell voltages, temperatures and current, estimates charge level (SOC) and health (SOH), balances cells and asks for power limits when needed.','تقيس جهد الخلايا والحرارة والتيار، وتقدّر مستوى الشحن (SOC) والصحة (SOH)، وتوازن الخلايا، وتطلب تقييد القدرة عند الحاجة.'],
+c:['Cell monitoring boards · Temperature sensors · Current sensor · Main controller','لوحات مراقبة الخلايا · حساسات الحرارة · حساس التيار · المتحكم الرئيسي'],
+f:['Sensor or wiring faults, lost communication, cell imbalance, inaccurate charge estimate.','أعطال الحساسات أو التوصيلات، فقد الاتصال، عدم توازن الخلايا، تقدير غير دقيق للشحن.'],
+s:['Record warnings and when they appear. Do not open the battery pack or its connectors.','سجّل التحذيرات ووقت ظهورها. لا تفتح حزمة البطارية أو موصلاتها.'],v:[]},
+iccu:{n:['DC-DC converter and ICCU','محول DC-DC ووحدة ICCU'],
+d:['A DC-DC converter lowers high-voltage battery power to the 12 V level. In some Hyundai models it sits inside the ICCU, a unit that also handles charging functions.','يخفض محول DC-DC جهد البطارية العالي إلى مستوى 12 فولت. في بعض طرازات هيونداي يوجد داخل وحدة ICCU التي تتولى أيضاً وظائف الشحن.'],
+p:['Keeps the 12 V battery charged so lights, screens and control modules work.','يُبقي بطارية 12 فولت مشحونة لتعمل الأضواء والشاشات ووحدات التحكم.'],
+h:['While the vehicle is on or charging, the unit converts high-voltage DC to a stable low voltage and supplies the 12 V system.','أثناء التشغيل أو الشحن يحوّل الجهد العالي المستمر إلى جهد منخفض ثابت ويغذي نظام 12 فولت.'],
+c:['Power stage · Controller · Cooling · High-voltage and 12 V connections','طور القدرة · المتحكم · التبريد · وصلات الجهد العالي و12 فولت'],
+f:['Weak 12 V battery, warning lights, car not starting, charging that stops.','ضعف بطارية 12 فولت، مصابيح تحذير، عدم تشغيل السيارة، توقف الشحن.'],
+s:['Do not jump-start or open the unit yourself. Contact an authorised EV service centre.','لا تقم بتشغيل السيارة بكابلات خارجية ولا تفتح الوحدة بنفسك. تواصل مع مركز خدمة معتمد.'],
+v:[['ICCU specification','مواصفات ICCU','—','—','nv'],['Egypt version','النسخة المصرية','—','—','nv'],['Service and wiring','الخدمة والمخططات','Paid manufacturer portal, US vehicles only','بوابة مدفوعة من الشركة، لمركبات أمريكا فقط','nv']]}};
+
+function render(){
+ document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+ const v=S.view,N=[['home','home',_('Home','الرئيسية')],['know','book',_('Knowledge','المعرفة')],['diag','pulse',_('Diagnostics','التشخيص')],['veh','car',_('My Vehicle','سيارتي')],['tools','calc',_('Tools','الأدوات')]];
+ const head=v?`<button class="pill" onclick="back()" aria-label="Back">${ic('back',18)}</button>`:`<div class="logo"><div class="mark">${ic('bolt',20)}</div>${_('EV Doctor','إي في دكتور')}</div>`;
+ $('#app').innerHTML=`<header>${head}<button class="pill" onclick="S.lang=S.lang==='en'?'ar':'en';render()">${S.lang==='en'?'العربية':'English'}</button></header><main id="m">${v?view():({home,know,diag,veh,tools})[S.tab]()}</main><nav>${N.map(n=>`<button class="${S.tab===n[0]&&!v?'on':''}" onclick="go('${n[0]}')">${ic(n[1])}${n[2]}</button>`).join('')}</nav>`;
+ $('#m').scrollTop=0}
+const go=t=>{S.tab=t;S.view=null;render()},open_=(n,o={})=>{S.view={n,...o};render()},back=()=>{S.view=S.view.n==='topic'&&S.view.from?{n:S.view.from}:null;render()};
+function view(){const v=S.view;return({topic:()=>topic(v.id,v.veh),chat,search,add,vdet})[v.n]()}
+
+function home(){const V=S.veh;
+ return `<h1>${_('Good evening','مساء الخير')}</h1><div class="mu">${_('Your smart EV maintenance and diagnostic platform','منصتك الذكية لصيانة وتشخيص السيارات الكهربائية')}</div>
+ <button class="c row" style="width:100%;margin:14px 0 12px;text-align:start;color:var(--mu)" onclick="open_('search')">${ic('search')}<span style="flex:1">${_('Search topics, codes, charging…','ابحث في المواضيع والأكواد والشحن…')}</span></button>
+ ${V?`<div class="c" onclick="open_('vdet')"><div class="row"><div><div class="mu">${_('Active vehicle','السيارة النشطة')}</div><h2>${vn()}</h2><div class="mu">${V.year} · ${mkn(V.mk)}</div></div>${V.st==='match'?bd('ok',_('Profile matched','تم التعرف'))+'':bd('nv',_('Limited data','بيانات محدودة'))}</div>
+ <svg class="flow" viewBox="0 0 300 36"><path d="M0 18h110l10-12 12 24 12-24 10 12h146"/></svg><div class="row mu"><span>${_('Open vehicle details','فتح تفاصيل السيارة')}</span>${ic('chev',16).replace('<svg','<svg class="chev"')}</div></div>`
+ :`<div class="c"><h2>${_('No vehicle yet','لا توجد سيارة بعد')}</h2><p class="mu">${_('Add your vehicle to get information that matches it.','أضف سيارتك لتحصل على معلومات تناسبها.')}</p></div>`}
+ <div class="grid" style="margin-bottom:12px"><button class="btn" onclick="open_('add')">${_('Add vehicle','إضافة سيارة')}</button><button class="btn o" onclick="go('diag')">${_('Start diagnosis','ابدأ التشخيص')}</button></div>
+ <button class="c row" style="width:100%;text-align:start" onclick="open_('chat')"><div class="row" style="gap:12px">${ic('chat',26)}<div><b>${_('AI Technician','الفني الذكي')}</b><div class="mu">${_('Ask about your vehicle','اسأل عن سيارتك')}</div></div></div>${ic('chev',16).replace('<svg','<svg class="chev"')}</button>
+ <div class="grid"><button class="tile" onclick="go('know')">${ic('book',26)}${_('EV Knowledge','معرفة السيارات الكهربائية')}</button><button class="tile" onclick="go('diag')">${ic('pulse',26)}${_('Fault Diagnosis','تشخيص الأعطال')}</button><button class="tile" onclick="S.d='dtc';go('diag')">${ic('list',26)}${_('DTC Codes','أكواد الأعطال')}</button><button class="tile" onclick="go('tools')">${ic('calc',26)}${_('Technical Tools','الأدوات الفنية')}</button></div>
+ <h3>${_('Vehicle health','حالة السيارة')}</h3><div class="c">${[[_('Battery health','صحة البطارية'),_('Not measured','غير مقاسة')],[_('Last diagnostic','آخر فحص'),_('No scan yet','لا يوجد فحص')],[_('Maintenance','الصيانة'),S.mt.length+' '+_('records','سجلات')]].map(r=>`<div class="row" style="padding:5px 0"><span>${r[0]}</span><span class="mu">${r[1]}</span></div>`).join('')}<div class="mu" style="margin-top:6px">${_('Values appear only when a supported scanner or your own entries provide them.','تظهر القيم فقط عندما يوفرها جهاز فحص مدعوم أو إدخالاتك.')}</div></div>
+ <h3>${_('Recently viewed','شوهد مؤخراً')}</h3><div class="c">${S.rec.length?S.rec.map(i=>`<button class="li" onclick="open_('topic',{id:'${i}'})">${TP[i].n[S.lang==='ar'?1:0]}${ic('chev',16).replace('<svg','<svg class="chev"')}</button>`).join(''):`<span class="mu">${_('Topics you open appear here.','المواضيع التي تفتحها تظهر هنا.')}</span>`}</div>
+ <div class="c warn"><h2>${_('High-voltage safety','سلامة الجهد العالي')}</h2><div class="mu" style="color:var(--tx)">${_('Educational information only. Never open or work on high-voltage parts without qualified training and approved procedures.','معلومات تعليمية فقط. لا تفتح أو تعمل على أجزاء الجهد العالي دون تدريب مؤهل وإجراءات معتمدة.')}</div></div>`}
+
+function know(){const A=S.lang==='ar'?1:0,V=S.veh&&S.veh.model==='IONIQ 6';
+ return `<h1>${_('EV Knowledge','معرفة السيارات الكهربائية')}</h1><div class="tabs"><button class="${S.k==='gen'?'on':''}" onclick="S.k='gen';render()">${_('General','عام')}</button><button class="${S.k==='veh'?'on':''}" onclick="S.k='veh';render()">${S.veh?vn():_('My vehicle','سيارتي')}</button></div>
+ ${S.k==='gen'?`<div class="c" style="padding:4px 14px">${KC.map((k,i)=>`<button class="li" onclick="${k[2]?`open_('topic',{id:'${k[2]}'})`:`toast('${_('Prototype includes 3 sample pages','النموذج يتضمن 3 صفحات تجريبية')}')`}"><span>${k[A]}</span>${k[2]?bd('gen',_('Sample page','صفحة تجريبية')):''}${ic('chev',16).replace('<svg','<svg class="chev"')}</button>`).join('')}</div>`
+ :V?`<p class="mu">${_('General explanations plus what is verified for your vehicle and market.','شروح عامة مع ما هو موثّق لسيارتك وسوقك.')}</p><div class="c" style="padding:4px 14px">${['hvbat','iccu'].map(i=>`<button class="li" onclick="open_('topic',{id:'${i}',veh:1})"><span>${TP[i].n[A]}</span>${ic('chev',16).replace('<svg','<svg class="chev"')}</button>`).join('')}</div>`
+ :`<div class="c"><p class="mu">${_('Add a vehicle in My Vehicle to see pages for it.','أضف سيارة من قسم سيارتي لعرض صفحات خاصة بها.')}</p><button class="btn" onclick="open_('add')">${_('Add vehicle','إضافة سيارة')}</button></div>`}`}
+
+function topic(id,veh){const T=TP[id],A=S.lang==='ar'?1:0;if(!S.rec.includes(id))S.rec=[id,...S.rec].slice(0,3);
+ const sec=(t,k)=>`<h3>${t}</h3><div class="c">${T[k][A]}</div>`;
+ return `<h1>${T.n[A]}</h1><div>${GEN()} ${veh?'':''}</div>${veh?`<h3>${vn()} · ${mkn(S.veh.mk)}</h3><div class="c">${T.v.map(r=>{const l=r.length===4?[r[0],r[1],r[2],r[2],r[3]]:r;return `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><div class="mu">${l[A]}</div><div>${l[2+A]} ${bd(l[4],l[4]==='ok'?_('Verified · Hyundai UK page','موثّق · صفحة هيونداي بريطانيا'):_('Not verified yet','لم يُتحقق بعد'))}</div></div>`}).join('')}</div>`:''}
+ <div class="slot">${ic('search',20)}<div>${_('Licensed technical diagram goes here, with caption and source','يوضع هنا مخطط فني مرخّص مع شرح ومصدر')}</div></div>
+ ${sec(_('Definition','التعريف'),'d')}${sec(_('Purpose','الغرض'),'p')}${sec(_('How it works','طريقة العمل'),'h')}${sec(_('Main components','المكونات الرئيسية'),'c')}${sec(_('Common faults','الأعطال الشائعة'),'f')}${sec(_('Safe next steps','خطوات تالية آمنة'),'s')}
+ <div class="c warn"><div style="color:var(--tx)">${_('Educational only, not a confirmed diagnosis. High-voltage work needs qualified people and manufacturer procedures.','تعليمي فقط وليس تشخيصاً مؤكداً. أعمال الجهد العالي تتطلب مختصين وإجراءات الشركة المصنعة.')}</div></div>`}
+
+function diag(){const A=S.lang==='ar'?1:0;
+ return `<h1>${_('Diagnostics','التشخيص')}</h1><div class="tabs"><button class="${S.d==='sym'?'on':''}" onclick="S.d='sym';render()">${_('Symptoms','الأعراض')}</button><button class="${S.d==='dtc'?'on':''}" onclick="S.d='dtc';render()">${_('DTC code','كود العطل')}</button></div>
+ ${S.d==='sym'?`<label>${_('Vehicle','السيارة')}</label><input value="${S.veh?vn():_('No vehicle selected','لم تُحدد سيارة')}" readonly><label>${_('System','النظام')}</label><select id="sy"><option value="ch">${_('Charging','الشحن')}</option><option value="bat">${_('High-voltage battery','بطارية الجهد العالي')}</option><option value="lv">${_('12 V system','نظام 12 فولت')}</option></select><label>${_('Symptoms','الأعراض')}</label><div style="margin-top:6px">${[['Slow charging','شحن بطيء'],['Charging stops','توقف الشحن'],['Warning light','مصباح تحذير'],['Reduced range','انخفاض المدى']].map((s,i)=>`<button class="chip ${S.sy.includes(i)?'on':''}" onclick="tg(${i})">${s[A]}</button>`).join('')}</div><button class="btn" onclick="gd()">${_('Get guidance','احصل على إرشادات')}</button><div id="out"></div>`
+ :`<label>${_('Code or description','الكود أو الوصف')}</label><input id="dc" placeholder="${_('Enter a code','أدخل الكود')}"><button class="btn" onclick="gc()">${_('Search','بحث')}</button><div id="out"></div>`}`}
+const tg=i=>{S.sy=S.sy.includes(i)?S.sy.filter(x=>x!==i):[...S.sy,i];const y=$('#sy').value;render();$('#sy').value=y};
+function gd(){const y=$('#sy').value,A=S.lang==='ar'?1:0,N=[['Slow charging','شحن بطيء'],['Charging stops','توقف الشحن'],['Warning light','مصباح تحذير'],['Reduced range','انخفاض المدى']];
+ const D={ch:[['Charger or cable power limit','حد قدرة الشاحن أو الكابل'],['Connector or port contact problem','مشكلة في تلامس القابس أو المنفذ'],['Battery too cold or too hot','بطارية شديدة البرودة أو الحرارة'],['Charge limit or schedule set in the car','حد أو جدولة شحن مضبوطة في السيارة']],bat:[['Battery temperature limits','حدود حرارة البطارية'],['Cell balance or sensor fault','عدم توازن الخلايا أو عطل حساس'],['Low 12 V supply affecting modules','انخفاض 12 فولت يؤثر على الوحدات']],lv:[['Weak 12 V battery','ضعف بطارية 12 فولت'],['12 V supply from the charging unit not working','تعطل تغذية 12 فولت من وحدة الشحن'],['Loose or corroded connection','توصيلة مفكوكة أو متآكلة']]}[y];
+ const R=[[_('Reported symptom','العرض المبلغ عنه'),S.sy.length?S.sy.map(i=>N[i][A]).join('، '):_('None selected','لم يُحدد')],[_('Possible causes','أسباب محتملة'),D.map(d=>'• '+d[A]).join('<br>')],[_('Related systems','أنظمة مرتبطة'),_('Charging port, charging unit, battery management, 12 V system','منفذ الشحن، وحدة الشحن، إدارة البطارية، نظام 12 فولت')],[_('Relevant codes','أكواد ذات صلة'),_('None entered. Codes can differ by manufacturer.','لم تُدخل أكواد. قد تختلف الأكواد بين الشركات.')],[_('Recommended next checks','فحوصات تالية'),_('Try another charger and cable. Check the car’s charge limit and schedule. Note dashboard messages.','جرّب شاحناً وكابلاً آخر. تحقق من حد الشحن وجدولته. دوّن رسائل لوحة العدادات.')],[_('Suggested professional action','إجراء مهني مقترح'),_('If it repeats, book an authorised EV service check.','إذا تكرر العطل فاحجز فحصاً لدى مركز خدمة معتمد.')]];
+ $('#out').innerHTML=`<h3>${_('Educational guidance, not a confirmed diagnosis','إرشاد تعليمي وليس تشخيصاً مؤكداً')}</h3>`+R.map(r=>`<div class="c"><div class="mu">${r[0]}</div>${r[1]}</div>`).join('')}
+function gc(){const c=$('#dc').value.trim().toUpperCase();$('#out').innerHTML=c?`<div class="c" style="margin-top:12px"><h2>${c.replace(/</g,'')}</h2><div style="margin:8px 0">${NV()}</div>${_('No verified entry for this code on your vehicle and market yet. The same code can mean different things on different vehicles, so none is guessed.','لا يوجد إدخال موثّق لهذا الكود لسيارتك وسوقك بعد. قد يختلف معنى الكود بين السيارات، لذلك لا نخمّنه.')}<div style="margin-top:10px"><button class="btn o" onclick="toast('${_('Saved to diagnostic history','حُفظ في سجل التشخيص')}')">${_('Save to history','حفظ في السجل')}</button></div></div>`:`<div class="mu" style="margin-top:10px">${_('Enter a code first.','أدخل كوداً أولاً.')}</div>`}
+
+const MD={Hyundai:['IONIQ 5','IONIQ 6','IONIQ 9','KONA Electric'],Tesla:['Model 3','Model Y','Cybertruck'],BYD:['ATTO 3','Dolphin Surf','Seal','Sealion 7'],'Mercedes-Benz':['EQA','EQB','EQE','EQS'],BMW:['i4','i5','iX'],Jetour:['TX'],Dayun:['M1','S1','RH6']};
+function veh(){const V=S.veh;return `<h1>${_('My Vehicle','سيارتي')}</h1>${V?`<button class="c row" style="width:100%;text-align:start" onclick="open_('vdet')"><div><h2>${vn()}</h2><div class="mu">${V.year} · ${mkn(V.mk)}</div><div style="margin-top:6px">${V.st==='match'?bd('ok',_('Profile matched','تم التعرف')):bd('nv',_('Limited data','بيانات محدودة'))}</div></div>${ic('chev',16).replace('<svg','<svg class="chev"')}</button>`:`<div class="c mu">${_('No vehicles yet.','لا توجد سيارات بعد.')}</div>`}<button class="btn" onclick="open_('add')">${ic('plus',16)} ${_('Add vehicle','إضافة سيارة')}</button>`}
+function add(){return `<h1>${_('Add vehicle','إضافة سيارة')}</h1><p class="mu">${_('Enter your vehicle details. We identify it for you.','أدخل بيانات سيارتك وسنتعرف عليها تلقائياً.')}</p>
+ <label>${_('Manufacturer','الشركة المصنعة')}</label><input id="mk" list="mkl" oninput="ml()" placeholder="Hyundai"><datalist id="mkl">${Object.keys(MD).map(m=>`<option>${m}</option>`).join('')}</datalist>
+ <label>${_('Model','الطراز')}</label><input id="md" list="mdl" placeholder="IONIQ 6"><datalist id="mdl"></datalist>
+ <div class="grid"><div><label>${_('Model year','سنة الصنع')}</label><input id="yr" inputmode="numeric" maxlength="4" placeholder="2024"></div><div><label>${_('Market','السوق')}</label><input id="mkt" value="${_('Egypt','مصر')}"></div></div>
+ <button class="btn" onclick="idv()">${_('Identify my vehicle','تعرّف على سيارتي')}</button><div id="out" style="margin-top:12px"></div>`}
+function ml(){const m=Object.keys(MD).find(k=>k.toLowerCase()===$('#mk').value.trim().toLowerCase());$('#mdl').innerHTML=(MD[m]||[]).map(x=>`<option>${x}</option>`).join('')}
+let PV=null;
+function idv(){const mk=Object.keys(MD).find(k=>k.toLowerCase()===$('#mk').value.trim().toLowerCase()),md=$('#md').value.trim(),yr=$('#yr').value.trim(),o=$('#out');
+ if(!mk||!md||!/^20\d\d$/.test(yr)){o.innerHTML=`<div class="c warn"><div style="color:var(--tx)">${_('Enter a manufacturer, a model and a 4-digit year.','أدخل الشركة والطراز وسنة صنع من 4 أرقام.')}</div></div>`;return}
+ const mt=mk==='Hyundai'&&/^ioniq ?6$/i.test(md),pt=mk==='Mercedes-Benz'&&/^eqa$/i.test(md);PV={make:mk,model:mt?'IONIQ 6':md,year:yr,mk:'Egypt',st:mt?'match':'part'};
+ const msg=mt?[bd('ok',_('Profile matched','تم التعرف')),_('Hyundai IONIQ 6 identified. Vehicle information is shown with its verification status.','تم التعرف على هيونداي IONIQ 6. تُعرض معلومات السيارة مع حالة التوثيق.')]:pt?[bd('nv',_('One more detail needed','نحتاج تفصيلاً إضافياً')),_('Battery version changes which information applies. Which one is yours?','نسخة البطارية تحدد المعلومات المناسبة. ما نسختك؟')+`<div style="margin-top:8px"><button class="chip" onclick="PV.st='part';sv()">${_('Standard','قياسية')}</button><button class="chip" onclick="PV.st='part';sv()">${_('Larger','أكبر')}</button><button class="chip" onclick="PV.st='part';sv()">${_('Not sure','غير متأكد')}</button></div>`]:[bd('nv',_('Could not be fully verified','تعذر التحقق الكامل')),_('We have no verified profile for this vehicle yet. You can still save it and use the general EV Knowledge pages.','ليس لدينا ملف موثّق لهذه السيارة بعد. يمكنك حفظها واستخدام صفحات المعرفة العامة.')];
+ o.innerHTML=`<div class="c">${msg[0]}<div style="margin:8px 0">${msg[1]}</div>${pt?'':`<button class="btn" onclick="sv()">${_('Save vehicle','حفظ السيارة')}</button>`}</div>`}
+function sv(){S.veh=PV;S.k='gen';toast(_('Vehicle saved','تم حفظ السيارة'));S.view=null;S.tab='veh';render()}
+function vdet(){const V=S.veh,A=S.lang==='ar'?1:0;if(!V){S.view=null;return veh()}
+ return `<h1>${vn()}</h1><div class="mu">${V.year} · ${mkn(V.mk)}</div><h3>${_('Information status','حالة المعلومات')}</h3><div class="c">${[[_('Owner’s manual','دليل المالك'),_('Official link exists; Egypt edition not confirmed','يوجد رابط رسمي؛ نسخة مصر غير مؤكدة'),'nv'],[_('Specifications','المواصفات'),_('Partly verified, market-specific','موثّقة جزئياً وتختلف حسب السوق'),'nv'],[_('Service and wiring','الخدمة والمخططات'),_('Paid manufacturer portal, not included','بوابة مدفوعة من الشركة، غير مضمّنة'),'nv']].map(r=>`<div style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="mu">${r[0]}</div>${r[1]}</div>`).join('')}</div>
+ <button class="btn o" style="margin-bottom:12px" onclick="S.tab='know';S.k='veh';S.view=null;render()">${_('Open vehicle pages','فتح صفحات السيارة')}</button>
+ <h3>${_('Health report','تقرير الحالة')}</h3><div class="c mu">${_('Battery health: not measured. Connect a supported scanner or enter your own readings.','صحة البطارية: غير مقاسة. وصّل جهاز فحص مدعوماً أو أدخل قراءاتك.')}</div>
+ <h3>${_('Maintenance','الصيانة')}</h3><div class="c">${S.mt.length?S.mt.map(m=>`<div style="padding:5px 0">${m}</div>`).join(''):`<span class="mu">${_('No records yet.','لا توجد سجلات بعد.')}</span>`}</div>
+ <label>${_('Note','ملاحظة')}</label><input id="mn" placeholder="${_('e.g. Tyre rotation','مثال: تبديل مواضع الإطارات')}"><button class="btn" onclick="am()">${_('Add record','إضافة سجل')}</button>
+ <button class="btn o" style="margin-top:16px;color:var(--wn);border-color:var(--wn)" onclick="S.veh=null;S.mt=[];S.view=null;S.tab='veh';toast('${_('Vehicle removed','تم حذف السيارة')}');render()">${_('Remove vehicle','حذف السيارة')}</button>`}
+function am(){const n=$('#mn').value.trim();if(!n)return toast(_('Write a note first','اكتب ملاحظة أولاً'));S.mt=[new Date().toISOString().slice(0,10)+' · '+n.replace(/</g,''),...S.mt];render()}
+
+function tools(){return `<h1>${_('Technical Tools','الأدوات الفنية')}</h1><div class="tabs"><button class="${S.t==='ohm'?'on':''}" onclick="S.t='ohm';render()">${_('Ohm’s law','قانون أوم')}</button><button class="${S.t==='chg'?'on':''}" onclick="S.t='chg';render()">${_('Charging time','زمن الشحن')}</button></div>
+ ${S.t==='ohm'?`<p class="mu">${_('Fill any two values.','أدخل أي قيمتين.')}</p><label>${_('Voltage (V)','الجهد (V)')}</label><input id="a" inputmode="decimal"><label>${_('Current (A)','التيار (A)')}</label><input id="b" inputmode="decimal"><label>${_('Resistance (Ω)','المقاومة (Ω)')}</label><input id="c" inputmode="decimal"><button class="btn" onclick="oh()">${_('Calculate','احسب')}</button>`
+ :`<label>${_('Battery capacity (kWh)','سعة البطارية (kWh)')}</label><input id="a" inputmode="decimal"><div class="grid"><div><label>${_('From (%)','من (%)')}</label><input id="b" inputmode="decimal" value="10"></div><div><label>${_('To (%)','إلى (%)')}</label><input id="c" inputmode="decimal" value="80"></div></div><label>${_('Charger power (kW)','قدرة الشاحن (kW)')}</label><input id="d" inputmode="decimal"><button class="btn" onclick="ch()">${_('Calculate','احسب')}</button>`}<div id="out" style="margin-top:12px"></div>
+ <div class="mu" style="margin-top:10px">${_('Theoretical calculation. It is not a measurement from your vehicle.','حساب نظري وليس قياساً من سيارتك.')}</div>`}
+const n_=i=>parseFloat($('#'+i).value);
+function oh(){let v=n_('a'),i=n_('b'),r=n_('c'),p;const k=[v,i,r].filter(x=>x>0).length;if(k<2)return $('#out').innerHTML=`<div class="c warn">${_('Enter two values above zero.','أدخل قيمتين أكبر من صفر.')}</div>`;
+ if(!(r>0)){r=v/i}else if(!(i>0)){i=v/r}else if(!(v>0)){v=i*r}p=v*i;const f=x=>+x.toFixed(3);
+ $('#out').innerHTML=`<div class="c"><div>V = ${f(v)} V</div><div>I = ${f(i)} A</div><div>R = ${f(r)} Ω</div><div>P = V × I = ${f(p)} W</div></div>`}
+function ch(){const c=n_('a'),f=n_('b'),t=n_('c'),k=n_('d');if(!(c>0&&k>0&&t>f&&f>=0&&t<=100))return $('#out').innerHTML=`<div class="c warn">${_('Check the values: capacity and power above zero, “To” greater than “From”, up to 100%.','تحقق من القيم: السعة والقدرة أكبر من صفر، و«إلى» أكبر من «من»، حتى 100%.')}</div>`;
+ const e=c*(t-f)/100,h=e/k,m=Math.round(h*60);$('#out').innerHTML=`<div class="c"><div>${_('Energy added','الطاقة المضافة')}: ${e.toFixed(1)} kWh</div><div>${_('Minimum time','الحد الأدنى للزمن')}: ${Math.floor(m/60)} ${_('h','س')} ${m%60} ${_('min','د')}</div><div class="mu">${_('Real charging is usually slower because of losses and power tapering.','الشحن الفعلي عادة أبطأ بسبب الفقد وتناقص القدرة.')}</div></div>`}
+
+
+function chat(){const A=S.lang==='ar'?1:0;
+ const vehicle=S.veh?`${S.veh.make} ${S.veh.model} (${S.veh.year}), market: ${S.veh.mk}`:'Not specified';
+ return `<h1>${_('AI Technician','الفني الذكي')}</h1>
+ <div class="row"><span class="mu">${_('Active vehicle','السيارة النشطة')}: ${S.veh?vn():'—'}</span></div>
+ <div class="c" style="margin-top:10px"><div style="color:var(--tx)">${_('Connected to the EV Doctor AI service when the local server is running. Answers are educational, not a substitute for a qualified technician.','يتصل بخدمة EV Doctor AI عند تشغيل السيرفر المحلي. الإجابات تعليمية وليست بديلاً عن فني مؤهل.')}</div></div>
+ <div id="cl"><div class="msg ai">${_('Ask about an EV component, warning light, charging issue or diagnostic code.','اسأل عن مكوّن في سيارة كهربائية أو لمبة تحذير أو مشكلة شحن أو كود عطل.')}</div></div>
+ <div style="margin:8px 0">${[['What does the ICCU do?','ما وظيفة وحدة ICCU؟'],['Why is charging slow?','لماذا الشحن بطيء؟']].map(q=>`<button class="chip" data-question="${escHtml(q[A])}" onclick="sq(this.dataset.question)">${q[A]}</button>`).join('')}</div>
+ <div class="row"><input id="q" placeholder="${_('Type a question','اكتب سؤالاً')}" style="margin:0" onkeydown="if(event.key==='Enter')sq(this.value)"><button id="sendBtn" class="btn chat-send" style="width:auto" onclick="sq($('#q').value)">${_('Send','إرسال')}</button></div>
+ <div id="chatStatus" class="chat-status">${_('Your questions are sent to the configured server.','تُرسل أسئلتك إلى السيرفر بعد إعداده.')}</div>`;
+}
+function escHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function sq(q){
+ q=(q||'').trim();if(!q||S.chatBusy)return;
+ const box=$('#cl'),input=$('#q'),btn=$('#sendBtn'),status=$('#chatStatus');
+ if(!box)return;
+ S.chatBusy=true;
+ box.insertAdjacentHTML('beforeend',`<div class="msg me">${escHtml(q)}</div><div id="typing" class="msg ai">${_('Thinking…','جاري التفكير…')}</div>`);
+ if(input)input.value='';
+ if(btn)btn.disabled=true;
+ if(status){status.classList.remove('chat-error');status.textContent=_('Connecting to EV Doctor AI…','جاري الاتصال بـ EV Doctor AI…');}
+ const history=S.chatHistory.slice(-8);
+ try{
+   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+     message:q,language:S.lang,vehicle:S.veh?{make:S.veh.make,model:S.veh.model,year:S.veh.year,market:S.veh.mk}:null,history
+   })});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||_('The server could not answer.','السيرفر لم يتمكن من الرد.'));
+   const answer=(data.answer||'').trim();
+   if(!answer)throw new Error(_('The AI returned an empty answer.','الذكاء الاصطناعي أرجع إجابة فارغة.'));
+   S.chatHistory.push({role:'user',content:q},{role:'assistant',content:answer});
+   box.insertAdjacentHTML('beforeend',`<div class="msg ai">${escHtml(answer)}</div>`);
+   if(status)status.textContent=_('Connected · AI-generated educational guidance','متصل · إرشادات تعليمية مولدة بالذكاء الاصطناعي');
+ }catch(err){
+   box.insertAdjacentHTML('beforeend',`<div class="msg ai chat-error">${escHtml(err.message||_('Connection error.','خطأ في الاتصال.'))}</div>`);
+   if(status){status.classList.add('chat-error');status.textContent=_('Check that the server is running and OPENAI_API_KEY is configured.','تأكد من تشغيل السيرفر وإعداد OPENAI_API_KEY.');}
+ }finally{
+   const typing=$('#typing');if(typing)typing.remove();
+   S.chatBusy=false;if(btn)btn.disabled=false;
+   const main=$('#m');if(main)main.scrollTop=main.scrollHeight;
+   if(input)input.focus();
+ }
+}
+
+function search(){return `<h1>${_('Search','بحث')}</h1><input id="sq" autofocus oninput="sf()" placeholder="${_('Search topics, codes, charging…','ابحث في المواضيع والأكواد والشحن…')}"><div id="sr"></div>`}
+function sf(){const q=$('#sq').value.trim().toLowerCase(),A=S.lang==='ar'?1:0,r=q?KC.filter(k=>(k[0]+k[1]).toLowerCase().includes(q)):[];
+ $('#sr').innerHTML=r.length?`<div class="c" style="padding:4px 14px">${r.map(k=>`<button class="li" onclick="${k[2]?`open_('topic',{id:'${k[2]}'})`:`toast('${_('Prototype includes 3 sample pages','النموذج يتضمن 3 صفحات تجريبية')}')`}">${k[A]}</button>`).join('')}</div>`:q?`<div class="mu">${_('No results in this preview.','لا نتائج في هذه المعاينة.')}</div>`:''}
+render();</script></body></html>
