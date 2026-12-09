@@ -12,7 +12,7 @@ const PORT = Number(process.env.PORT || 10000);
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
 
 const GEMINI_API_URL =
-  `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:generateContent`;
+  `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(MODEL)}:streamGenerateContent?alt=sse`;
 
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
