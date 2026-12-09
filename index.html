@@ -180,37 +180,155 @@ function chat(){const A=S.lang==='ar'?1:0;
  <div id="chatStatus" class="chat-status">${_('Your questions are sent to the configured server.','تُرسل أسئلتك إلى السيرفر بعد إعداده.')}</div>`;
 }
 function escHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 async function sq(q){
- q=(q||'').trim();if(!q||S.chatBusy)return;
+ q=(q||'').trim();
+ if(!q||S.chatBusy)return;
+
  const box=$('#cl'),input=$('#q'),btn=$('#sendBtn'),status=$('#chatStatus');
  if(!box)return;
+
  S.chatBusy=true;
+
  box.insertAdjacentHTML('beforeend',`<div class="msg me">${escHtml(q)}</div><div id="typing" class="msg ai">${_('Thinking…','جاري التفكير…')}</div>`);
+
  if(input)input.value='';
  if(btn)btn.disabled=true;
- if(status){status.classList.remove('chat-error');status.textContent=_('Connecting to EV Doctor AI…','جاري الاتصال بـ EV Doctor AI…');}
+
+ if(status){
+   status.classList.remove('chat-error');
+   status.textContent=_('Connecting to EV Doctor AI…','جاري الاتصال بـ EV Doctor AI…');
+ }
+
  const history=S.chatHistory.slice(-8);
+ let answer='';
+ let buffer='';
+
  try{
-   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-     message:q,language:S.lang,vehicle:S.veh?{make:S.veh.make,model:S.veh.model,year:S.veh.year,market:S.veh.mk}:null,history
-   })});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||_('The server could not answer.','السيرفر لم يتمكن من الرد.'));
-   const answer=(data.answer||'').trim();
+   const response=await fetch('/api/chat',{
+     method:'POST',
+     headers:{
+       'Content-Type':'application/json',
+       'Accept':'text/event-stream'
+     },
+     body:JSON.stringify({
+       message:q,
+       language:S.lang,
+       vehicle:S.veh?{make:S.veh.make,model:S.veh.model,year:S.veh.year,market:S.veh.mk}:null,
+       history
+     })
+   });
+
+   if(!response.ok){
+     const data=await response.json().catch(()=>({}));
+     throw new Error(data.error||_('The server could not answer.','السيرفر لم يتمكن من الرد.'));
+   }
+
+   if(!response.body)throw new Error('Streaming is not supported by this browser.');
+
+   const typing=$('#typing');
+   if(typing)typing.remove();
+
+   const answerId='streamingAnswer';
+   box.insertAdjacentHTML('beforeend',`<div id="${answerId}" class="msg ai"></div>`);
+   const answerBox=document.getElementById(answerId);
+
+   const reader=response.body.getReader();
+   const decoder=new TextDecoder();
+
+   function processEvent(eventText){
+     const lines=eventText.split(/\r?\n/);
+
+     for(const line of lines){
+       if(!line.startsWith('data:'))continue;
+
+       const raw=line.slice(5).trim();
+       if(!raw||raw==='[DONE]')continue;
+
+       try{
+         const chunk=JSON.parse(raw);
+         const parts=chunk.candidates?.[0]?.content?.parts||[];
+
+         for(const part of parts){
+           if(part.thought===true)continue;
+           if(typeof part.text==='string'){
+             answer+=part.text;
+             answerBox.textContent=answer;
+           }
+         }
+
+         const main=$('#m');
+         if(main)main.scrollTop=main.scrollHeight;
+       }catch(err){
+         console.error('Stream parsing error:',err);
+       }
+     }
+   }
+
+   while(true){
+     const {value,done}=await reader.read();
+     if(done)break;
+
+     buffer+=decoder.decode(value,{stream:true});
+
+     const events=buffer.split(/\r?\n\r?\n/);
+     buffer=events.pop()||'';
+
+     for(const eventText of events){
+       processEvent(eventText);
+     }
+   }
+
+   buffer+=decoder.decode();
+   if(buffer.trim())processEvent(buffer);
+
+   answer=answer.trim();
+
    if(!answer)throw new Error(_('The AI returned an empty answer.','الذكاء الاصطناعي أرجع إجابة فارغة.'));
-   S.chatHistory.push({role:'user',content:q},{role:'assistant',content:answer});
-   box.insertAdjacentHTML('beforeend',`<div class="msg ai">${escHtml(answer)}</div>`);
+
+   S.chatHistory.push(
+     {role:'user',content:q},
+     {role:'assistant',content:answer}
+   );
+
    if(status)status.textContent=_('Connected · AI-generated educational guidance','متصل · إرشادات تعليمية مولدة بالذكاء الاصطناعي');
+
  }catch(err){
-   box.insertAdjacentHTML('beforeend',`<div class="msg ai chat-error">${escHtml(err.message||_('Connection error.','خطأ في الاتصال.'))}</div>`);
-   if(status){status.classList.add('chat-error');status.textContent=_('Check that the server is running and OPENAI_API_KEY is configured.','تأكد من تشغيل السيرفر وإعداد OPENAI_API_KEY.');}
+   const typing=$('#typing');
+   if(typing)typing.remove();
+
+   const streaming=document.getElementById('streamingAnswer');
+
+   if(streaming){
+     if(answer){
+       streaming.textContent=answer+'\n\n'+(err.message||'Connection interrupted.');
+     }else{
+       streaming.remove();
+       box.insertAdjacentHTML('beforeend',`<div class="msg ai chat-error">${escHtml(err.message||_('Connection error.','خطأ في الاتصال.'))}</div>`);
+     }
+   }else{
+     box.insertAdjacentHTML('beforeend',`<div class="msg ai chat-error">${escHtml(err.message||_('Connection error.','خطأ في الاتصال.'))}</div>`);
+   }
+
+   if(status){
+     status.classList.add('chat-error');
+     status.textContent=_('Check the Gemini API connection and server configuration.','راجع اتصال Gemini وإعدادات السيرفر.');
+   }
+
  }finally{
-   const typing=$('#typing');if(typing)typing.remove();
-   S.chatBusy=false;if(btn)btn.disabled=false;
-   const main=$('#m');if(main)main.scrollTop=main.scrollHeight;
+   const typing=$('#typing');
+   if(typing)typing.remove();
+
+   S.chatBusy=false;
+   if(btn)btn.disabled=false;
+
+   const main=$('#m');
+   if(main)main.scrollTop=main.scrollHeight;
+
    if(input)input.focus();
  }
 }
+
 
 function search(){return `<h1>${_('Search','بحث')}</h1><input id="sq" autofocus oninput="sf()" placeholder="${_('Search topics, codes, charging…','ابحث في المواضيع والأكواد والشحن…')}"><div id="sr"></div>`}
 function sf(){const q=$('#sq').value.trim().toLowerCase(),A=S.lang==='ar'?1:0,r=q?KC.filter(k=>(k[0]+k[1]).toLowerCase().includes(q)):[];
