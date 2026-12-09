@@ -118,9 +118,14 @@ app.post("/api/chat", async (req, res) => {
           }]
         },
         contents,
-        generationConfig: {
-          maxOutputTokens: 900
-        }
+        
+generationConfig: {
+  maxOutputTokens: 900,
+  thinkingConfig: {
+    thinkingLevel: "LOW"
+  }
+}
+
       })
     });
 
